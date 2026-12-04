@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="PTT Cinema - Giao diện đặt vé xem phim"
+  >
+
+  <title>PTT Cinema</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin-console.css">
+  <link rel="stylesheet" href="staff-console.css">
+
+  <script src="admin-console.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="staff-console.js" defer></script>
+</head>
+
+<body>
+  <!-- Bộ lọc đổi màu cuộn phim -->
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="0"
+    height="0"
+    aria-hidden="true"
+    style="position: absolute; pointer-events: none"
+  >
+    <defs>
+      <filter
+        id="ptt-reel-tint"
+        color-interpolation-filters="sRGB"
+      >
+        <feComponentTransfer>
+          <feFuncR
+            type="linear"
+            slope="0.580392"
+            intercept="0.419608"
+          />
+
+          <feFuncG
+            type="linear"
+            slope="0.815686"
+            intercept="0.184314"
+          />
+
+          <feFuncB
+            type="linear"
+            slope="0.698039"
+            intercept="0.301961"
+          />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+
+  <header class="header">
+    <!-- Logo -->
+    <a class="brand" href="#home" aria-label="Về trang chủ">
+      <span class="brand-icon-frame" aria-hidden="true">
+  <img
+    class="brand-icon"
+    src="assets/logo.jpg"
+    alt=""
+  >
+</span>
+
+      <span class="brand-name">
+        PTT<br>Cinema
+      </span>
+    </a>
+
+    <!-- Điều hướng -->
+    <nav class="navigation" aria-label="Điều hướng chính">
+      <a href="#movies" id="nav-movies">Phim</a>
+
+      <a href="#schedule" id="nav-schedule">
+        Lịch chiếu
+      </a>
+    </nav>
+
+    <!-- Tìm kiếm -->
+    <form class="search-form" id="search-form" role="search">
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Tìm phim, rạp, thể loại,..."
+          aria-label="Tìm phim"
+        >
+
+        <button type="submit" aria-label="Tìm kiếm">
+          ↵
+        </button>
+      </label>
+    </form>
+
+    <!-- Chuông thông báo -->
+    <a
+      class="notification-button"
+      href="#notifications"
+      aria-label="Thông báo"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M18 8a6 6 0 0 0-12 0
+             c0 7-3 7-3 9h18
+             c0-2-3-2-3-9"
+        />
+
+        <path d="M10 21h4" />
+      </svg>
+    </a>
+
+    <!-- Khu vực tài khoản -->
+    <div class="account-area">
+      <a
+        class="account-link"
+        id="account-link"
+        href="#login"
+        aria-label="Tài khoản"
+      >
+        <span class="account-icon" aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 100 100"
+          >
+            <defs>
+              <clipPath id="ptt-avatar-clip">
+                <circle cx="50" cy="50" r="47" />
+              </clipPath>
+            </defs>
+
+            <circle
+              cx="50"
+              cy="50"
+              r="47"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+
+            <g
+              clip-path="url(#ptt-avatar-clip)"
+              fill="currentColor"
+            >
+              <path
+                d="
+                  M50 17
+                  C38 17 33 25 33 36
+                  V39
+                  C29 38 30 47 33 49
+                  C34 55 37 60 41 63
+                  V69
+                  C41 74 34 77 27 80
+                  C17 84 10 90 8 100
+                  H92
+                  C90 90 83 84 73 80
+                  C66 77 59 74 59 69
+                  V63
+                  C63 60 66 55 67 49
+                  C70 47 71 38 67 39
+                  V36
+                  C67 25 62 17 50 17
+                  Z
+                "
+              />
+            </g>
+          </svg>
+        </span>
+
+        <!-- JavaScript cập nhật tên khi đã đăng nhập -->
+        <span id="account-name" hidden></span>
+      </a>
+
+      <!-- Hai liên kết riêng khi chưa đăng nhập -->
+      <div class="guest-auth" id="guest-auth">
+        <a href="#login">Đăng nhập</a>
+
+        <span class="auth-divider" aria-hidden="true">
+          |
+        </span>
+
+        <a href="#register">Đăng ký</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung được dựng bởi script.js -->
+  <main id="app"></main>
+
+  <footer class="footer" id="site-footer"></footer>
+
+  <!-- Hộp thoại -->
+  <dialog id="modal">
+    <button
+      type="button"
+      class="modal-close"
+      id="modal-close"
+      aria-label="Đóng cửa sổ"
+    >
+      ×
+    </button>
+
+    <div id="modal-content"></div>
+  </dialog>
+
+  <!-- Thông báo ngắn -->
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

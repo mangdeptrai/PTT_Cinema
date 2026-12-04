@@ -1,0 +1,27 @@
+KIỂM THỬ CÔ LẬP PTT CINEMA
+Python syntax:
+PASS
+JavaScript syntax:
+PASS public/admin-console.js
+PASS public/script.js
+PASS public/staff-console.js
+PASS UC04 phân trang 12/15
+PASS UC04 lọc ngôn ngữ đúng
+PASS UC04 lọc theo rạp, ngày, định dạng
+PASS UC07 ghế đã bán không chọn được
+PASS UC08/10 tính tiền vé, combo, giảm 10%
+PASS UC10 mã không tồn tại hoặc chưa đạt tối thiểu
+PASS UC01 đăng ký có điều khoản và xác nhận mật khẩu
+PASS UC02 đăng nhập chấp nhận số điện thoại
+PASS UC04 escape dữ liệu hiển thị
+9 tests passed (VM, fixture; no browser/database).
+test_failure_retries_three (__main__.NotificationTests.test_failure_retries_three) ... ok
+test_success_logged (__main__.NotificationTests.test_success_logged) ... ok
+test_unconfigured_is_failure (__main__.NotificationTests.test_unconfigured_is_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.047s
+
+OK
+Browser test: BLOCKED (Chromium ERR_BLOCKED_BY_ADMINISTRATOR on localhost).
+MySQL integration: NOT RUN (missing MySQL/Flask/mysql-connector/Authlib).

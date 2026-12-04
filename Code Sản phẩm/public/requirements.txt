@@ -1,0 +1,7 @@
+Flask>=3.1,<4
+mysql-connector-python>=9.0
+python-dotenv>=1.0
+openpyxl>=3.1
+qrcode[pil]>=8,<9
+Authlib>=1.6,<2
+requests>=2.32,<3
