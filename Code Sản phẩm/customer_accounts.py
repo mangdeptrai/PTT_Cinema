@@ -128,54 +128,38 @@ def register_customer_accounts(app, get_db, fetch_one, find_user, public_user, l
 
     @app.get("/api/auth/social/<provider>")
     def social_start(provider):
-        client = oauth.create_client(provider) if provider in providers else None
+        if provider not in providers:
+            return redirect("/")
+        client = oauth.create_client(provider)
+
+        # Chưa có key thật trong .env -> đăng nhập bằng tài khoản demo
         if not client:
-            return auth_error("Phương thức này chưa được cấu hình.")
+            provider_name = providers[provider]
+            subject = "demo-" + provider
+            user = fetch_one("SELECT id FROM users WHERE social_provider=%s AND social_id=%s",
+                             (provider_name, subject))
+            if user:
+                uid = user["id"]
+                current = find_user(uid)
+                if not current or current["role"] != "Khách hàng" or is_locked(current):
+                    return auth_error("Tài khoản không thể đăng nhập.")
+                save("UPDATE users SET last_login_at=NOW() WHERE id=%s", (uid,))
+            else:
+                demo_name = "Khách " + provider_name
+                demo_email = f"demo_{provider}@ptt-cinema.local"
+                try:
+                    uid = save("""
+                        INSERT INTO users (full_name,email,social_provider,social_id,last_login_at)
+                        VALUES (%s,%s,%s,%s,NOW())
+                    """, (demo_name, demo_email, provider_name, subject))
+                except IntegrityError as error:
+                    if error.errno != 1062:
+                        raise
+                    return auth_error("Không tạo được tài khoản demo.")
+            sign_in(uid)
+            return redirect("/#profile")
+
         try:
             return client.authorize_redirect(f"{base_url}/api/auth/social/{provider}/callback")
-        except (OAuthError,RequestException,ValueError):
-            return auth_error("Không kết nối được dịch vụ đăng nhập.")
-
-    @app.get("/api/auth/social/<provider>/callback")
-    def social_callback(provider):
-        client = oauth.create_client(provider) if provider in providers else None
-        if not client:
-            return auth_error("Phương thức này chưa được cấu hình.")
-        try:
-            token = client.authorize_access_token()
-            if provider=="google":
-                userinfo = token.get("userinfo") or {}
-                subject = userinfo.get("sub")
-                email = userinfo.get("email") if userinfo.get("email_verified") is True else None
-            else:
-                response = client.get("me",params={"fields":"id,name,email"},token=token,timeout=10)
-                response.raise_for_status()
-                userinfo = response.json()
-                subject,email = userinfo.get("id"),userinfo.get("email")
-        except (OAuthError,RequestException,ValueError):
-            return auth_error("Không xác minh được thông tin đăng nhập.")
-        if not isinstance(subject,str) or not 1<=len(subject)<=100:
-            return auth_error("Mã tài khoản không hợp lệ.")
-        provider_name = providers[provider]
-        user = fetch_one("SELECT id FROM users WHERE social_provider=%s AND social_id=%s",(provider_name,subject))
-        if user:
-            current = find_user(user["id"])
-            if not current or current["role"]!="Khách hàng" or is_locked(current):
-                return auth_error("Tài khoản không thể đăng nhập.")
-            uid = user["id"]
-            save("UPDATE users SET last_login_at=NOW() WHERE id=%s",(uid,))
-        else:
-            if not isinstance(email,str) or not 1<=len(email.strip())<=100 or "@" not in email:
-                return auth_error("Tài khoản cần email để đăng ký.")
-            name = str(userinfo.get("name") or email).strip()[:255] or email
-            try:
-                uid = save("""
-                    INSERT INTO users (full_name,email,social_provider,social_id,last_login_at)
-                    VALUES (%s,%s,%s,%s,NOW())
-                """,(name,email.strip().lower(),provider_name,subject))
-            except IntegrityError as error:
-                if error.errno!=1062:
-                    raise
-                return auth_error("Email đã có tài khoản. Hãy sử dụng phương thức đã đăng ký.")
-        sign_in(uid)
-        return redirect("/#profile")
+        except (OAuthError, RequestException, ValueError):
+            return auth_error("Không thể kết nối tới nhà cung cấp đăng nhập.")

@@ -6,9 +6,9 @@ from functools import wraps
 import mysql.connector
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify, request, session, g
+from flask import Flask, jsonify, request, session, g, send_from_directory, abort
 from werkzeug.exceptions import HTTPException
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, safe_join
 
 
 # =====================================
@@ -63,7 +63,6 @@ def get_db():
         )
 
     return g.db
-
 
 @app.teardown_appcontext
 def close_db(error=None):
@@ -208,7 +207,17 @@ def disable_api_cache(response):
 @app.get("/")
 def home():
     return app.send_static_file("index.html")
+# =====================================
+# ẢNH POSTER, ICON (public/assets)
+# =====================================
 
+@app.get("/assets/<path:filename>")
+def assets_files(filename):
+    for folder in (BASE_DIR / "assets", BASE_DIR / "public" / "assets"):
+        path = safe_join(str(folder), filename)
+        if path and os.path.isfile(path):
+            return send_from_directory(str(folder), filename)
+    abort(404)
 
 # =====================================
 # KIỂM TRA KẾT NỐI DATABASE

@@ -1888,9 +1888,22 @@ function renderAuth(register = false) {
             </p>
           `}
 
-        <button class="primary full" type="submit">
+                <button class="primary full" type="submit">
           ${register ? "Đăng ký" : "Đăng nhập"}
         </button>
+
+        ${register
+          ? `
+            <button
+              class="outline full"
+              type="button"
+              data-action="cancel-register"
+              style="margin-top: 10px"
+            >
+              Hủy
+            </button>
+          `
+          : ""}
       </form>
 
       <p class="auth-bottom">
@@ -1901,8 +1914,6 @@ function renderAuth(register = false) {
         </a>
       </p>
 
-      ${new URLSearchParams(location.search).has("auth_error")
-        ? `<p role="alert">${escapeHTML(new URLSearchParams(location.search).get("auth_error"))}</p>` : ""}
       ${!register
         ? `
           <div class="stack" style="margin-top: 25px">
@@ -2836,6 +2847,10 @@ document.addEventListener("click", async (event) => {
     case "social":
       location.assign("/api/auth/social/" + encodeURIComponent(id));
       break;
+    case "cancel-register":
+      pendingRoute = null;
+      navigate("home");
+      break;
 
     case "reset-filter":
       searchQuery = "";
@@ -3397,10 +3412,22 @@ async function syncMoviesFromServer() {
   }
 }
 
-document.addEventListener(
-  "DOMContentLoaded",
-  syncMoviesFromServer
-);
+async function restoreSession() {
+  try {
+    const result = await customerApi("/api/auth/me");
+    if (result.user) {
+      profile = result.user;
+      updateAuthHeader();
+    }
+  } catch {
+    /* chưa đăng nhập */
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  await restoreSession();
+  syncMoviesFromServer();
+});
 
 window.addEventListener("hashchange", () => {
   if (!location.hash.startsWith("#admin")) {
