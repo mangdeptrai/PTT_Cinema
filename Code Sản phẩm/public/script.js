@@ -8,7 +8,7 @@
 const $ = (selector) => document.querySelector(selector);
 
 const app = $("#app");
-
+const SOCIAL_LOGIN_ENABLED = false; // đổi thành true khi đã có khóa trong .env
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => {
     const characters = {
@@ -1914,7 +1914,7 @@ function renderAuth(register = false) {
         </a>
       </p>
 
-      ${!register
+      ${!register && SOCIAL_LOGIN_ENABLED
         ? `
           <div class="stack" style="margin-top: 25px">
             <button
